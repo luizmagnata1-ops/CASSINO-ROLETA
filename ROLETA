@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Roleta de Cassino</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Roleta de Cassino</h1>
+  <p>Saldo: R$ <span id="saldo">1000</span></p>
+  <input type="number" id="aposta" placeholder="Valor da aposta">
+  <button onclick="apostar()">Apostar no número sorteado</button>
+  <canvas id="roleta" width="500" height="500"></canvas>
+  <button onclick="girar()">Girar</button>
+  <p id="resultado"></p>
+  <script src="script.js"></script>
+</body>
+</html>
+body {
+  text-align: center;
+  background-color: #222;
+  color: #fff;
+  font-family: sans-serif;
+}
+
+canvas {
+  margin-top: 20px;
+  border: 3px solid #fff;
+  background-color: #000;
+}
+
+button {
+  margin: 10px;
+  padding: 10px 20px;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+input {
+  padding: 8px;
+  font-size: 16px;
+  width: 150px;
+}const canvas = document.getElementById("roleta");
+const ctx = canvas.getContext("2d");
+const numeros = Array.from({ length: 37 }, (_, i) => i);
+const cores = numeros.map(n => n === 0 ? "green" : n % 2 === 0 ? "black" : "red");
+let saldo = 1000;
+
+function desenharRoleta() {
+  const raio = canvas.width / 2;
+  const angulo = (2 * Math.PI) / numeros.length;
+
+  for (let i = 0; i < numeros.length; i++) {
+    ctx.beginPath();
+    ctx.moveTo(raio, raio);
+    ctx.arc(raio, raio, raio, i * angulo, (i + 1) * angulo);
+    ctx.fillStyle = cores[i];
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(raio, raio);
+    ctx.rotate(i * angulo + angulo / 2);
+    ctx.fillStyle = "#fff";
+    ctx.font = "14px Arial";
+    ctx.fillText(numeros[i], raio - 40, 0);
+    ctx.restore();
+  }
+}
+
+function girar() {
+  const sorteado = Math.floor(Math.random() * numeros.length);
+  document.getElementById("resultado").innerText = `Número sorteado: ${sorteado}`;
+}
+
+function apostar() {
+  const valor = parseInt(document.getElementById("aposta").value);
+  const aposta = Math.floor(Math.random() * numeros.length); // aposta aleatória
+  const resultado = Math.floor(Math.random() * numeros.length);
+
+  if (isNaN(valor) || valor <= 0) {
+    alert("Digite um valor válido.");
+    return;
+  }
+
+  if (valor > saldo) {
+    alert("Saldo insuficiente.");
+    return;
+  }
+
+  if (aposta === resultado) {
+    saldo += valor * 35;
+    alert(`Você apostou no ${aposta} e ganhou! 🎉`);
+  } else {
+    saldo -= valor;
+    alert(`Você apostou no ${aposta} e perdeu. 😢`);
+  }
+
+  document.getElementById("saldo").innerText = saldo;
+  document.getElementById("resultado").innerText = `Número sorteado: ${resultado}`;
+}
+
+desenharRoleta();
+
